@@ -22,11 +22,15 @@ ChromeGo/
 ├─ ChromeGo-VPN.exe        # 主程序（Go 1.27 编译，单文件约 6MB）
 ├─ vpn-pet/
 │   ├─ main.go             # 全部源码（单文件 Go，Win32 API 原生实现）
+│   ├─ go.mod              # Go 模块定义
+│   ├─ logo.ico            # 应用图标（多尺寸 ICO）
+│   ├─ rsrc_windows_amd64.syso  # 内嵌图标资源（编译时由 rsrc 生成）
 │   └─ imgs/               # 角色与消息框素材（运行期读取）
 │       ├─ cheking.png     # 检测中
 │       ├─ running.png     # 已连接
 │       ├─ stopped.png     # 待机
-│       └─ messagebox.png  # 消息框
+│       ├─ messagebox.png  # 消息框
+│       └─ logo.png        # 应用图标原图
 ├─ 1.clash.meta翻墙.cmd    # 以下为 ChromeGo 原包文件
 ├─ 2.Xray翻墙.cmd
 ├─ ...
@@ -52,10 +56,12 @@ ChromeGo/
 
 ```powershell
 cd vpn-pet
-go build -ldflags "-s -w -H=windowsgui" -o ../ChromeGo-VPN.exe main.go
+go build -ldflags "-s -w -H=windowsgui" -o ../ChromeGo-VPN.exe .
 ```
 
-无第三方依赖，只用 Go 标准库和系统 DLL（user32 / gdi32 / shell32 / wininet / advapi32 等）。
+- 必须用 `go build .`（不能只写 `main.go`），这样才会把 `rsrc_windows_amd64.syso` 里的图标资源链接进去。
+- `rsrc_windows_amd64.syso` 由 `logo.ico` 生成：`rsrc -ico logo.ico -o rsrc_windows_amd64.syso`；exe 文件图标、悬浮窗图标与托盘图标都使用这个图标。
+- 无第三方依赖，只用 Go 标准库和系统 DLL（user32 / gdi32 / shell32 / wininet / advapi32 等）。
 
 ## 说明
 

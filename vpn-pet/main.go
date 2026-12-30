@@ -410,6 +410,7 @@ var (
 	mem                  Memory
 	memPath              string
 	hwndMain             uintptr
+	appIcon              uintptr // 程序图标（内嵌 logo.ico，资源 ID 1）
 	curProc              *os.Process
 	curProc2             *os.Process
 	origProxyEnableDword uint32
@@ -1836,7 +1837,7 @@ func updateTray(hwnd uintptr, tip string) {
 	ni.uID = 1
 	ni.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
 	ni.uCallbackMessage = WM_USER + 1
-	ni.hIcon, _, _ = procLoadIconW.Call(0, IDI_APPLICATION)
+	ni.hIcon = appIcon
 	copy(ni.szTip[:], utf16.Encode([]rune(tip)))
 	if hwndChanged {
 		procShellNotifyIconW.Call(NIM_ADD, uintptr(unsafe.Pointer(&ni)))
@@ -2033,6 +2034,10 @@ func cleanupAndExit(hwnd uintptr) {
 func runUI() {
 	runtime.LockOSThread()
 	hInst, _, _ := procGetModuleHandleW.Call(0)
+	appIcon, _, _ = procLoadIconW.Call(hInst, 1) // 内嵌图标资源 ID 1
+	if appIcon == 0 {
+		appIcon, _, _ = procLoadIconW.Call(0, IDI_APPLICATION)
+	}
 	className := utf16Ptr("ChromeGoVpnFloatBtn")
 	wndProcCallback = syscall.NewCallback(wndProc)
 
@@ -2041,7 +2046,7 @@ func runUI() {
 	wc.style = CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS
 	wc.lpfnWndProc = wndProcCallback
 	wc.hInstance = hInst
-	wc.hIcon, _, _ = procLoadIconW.Call(0, IDI_APPLICATION)
+	wc.hIcon = appIcon
 	wc.hCursor, _, _ = procLoadCursorW.Call(0, 32512)
 	wc.lpszClassName = className
 	regRet, _, regErr := procRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
@@ -2090,7 +2095,7 @@ func runUI() {
 	ni.uID = 1
 	ni.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
 	ni.uCallbackMessage = WM_USER + 1
-	ni.hIcon, _, _ = procLoadIconW.Call(0, IDI_APPLICATION)
+	ni.hIcon = appIcon
 	copy(ni.szTip[:], utf16.Encode([]rune("ChromeGo VPN · 启动中")))
 	procShellNotifyIconW.Call(NIM_ADD, uintptr(unsafe.Pointer(&ni)))
 	hwndChanged = false
