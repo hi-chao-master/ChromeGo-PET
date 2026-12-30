@@ -1151,16 +1151,17 @@ const (
 
 // ---------------- 美术资源（vpn-pet/imgs）与分层窗口渲染 ----------------
 const (
-	artW          = 416 // 展开状态窗口宽
-	artH          = 144
-	artCollapsedW = 128 // 折叠状态窗口宽（只显示角色）
-	artBoardW     = 300 // messagebox 缩放后尺寸
-	artBoardH     = 119
-	artBoardX     = 112
-	artBoardY     = 10
-	artCharBoxX   = 0
-	artCharBoxW   = 128
-	artCharBaseY  = 140
+	// 画布恒定尺寸，角色固定在右侧、消息框在左侧展开：
+	// 展开/折叠只切绘制内容，窗口本身不移动不缩放，主体位置完全不动。
+	artW         = 426
+	artH         = 144
+	artBoardW    = 300 // messagebox 缩放后尺寸
+	artBoardH    = 119
+	artBoardX    = 0
+	artBoardY    = 10
+	artCharBoxX  = 294 // 消息框与角色间距比之前增加 10px
+	artCharBoxW  = 128
+	artCharBaseY = 140
 
 	textScratchW = 420
 	textScratchH = 72
@@ -1471,10 +1472,6 @@ func renderArtWindow() {
 	for i := range artBuf {
 		artBuf[i] = 0
 	}
-	cw, chh := int32(artW), int32(artH)
-	if !expandedState {
-		cw = artCollapsedW // 折叠：只画角色
-	}
 	if expandedState {
 		blitImage(artBuf, artW, artH, artBoard, artBoardX, artBoardY)
 	}
@@ -1487,27 +1484,22 @@ func renderArtWindow() {
 		ch = artStopped
 	}
 	if ch != nil {
-		cx := (int(cw) - ch.W) / 2
-		if expandedState {
-			cx = artCharBoxX + (artCharBoxW-ch.W)/2
-		}
+		cx := artCharBoxX + (artCharBoxW-ch.W)/2
 		cy := artCharBaseY - ch.H
 		blitImage(artBuf, artW, artH, ch, cx, cy)
 	}
 	if expandedState {
 		line1, line2 := artStatusLines(s)
-		// messagebox.png 奶油色内区约 x150..1850 / y340..610（300x119 缩放后约 x135..390 / y61..101）
-		drawArtText(artBuf, line1, 140, 62, 15, 700, 84, 45, 22)
-		drawArtText(artBuf, line2, 140, 85, 12, 400, 150, 86, 40)
+		// messagebox.png 奶油色内区约 x150..1850 / y340..610（300x119 缩放后约 x23..278 / y51..91）
+		tx := artBoardX + 28
+		drawArtText(artBuf, line1, tx, artBoardY+52, 15, 700, 84, 45, 22)
+		drawArtText(artBuf, line2, tx, artBoardY+75, 12, 400, 150, 86, 40)
 	}
 
 	dst := unsafe.Slice((*byte)(unsafe.Pointer(layerBits)), artW*artH*4)
-	rowBytes := int(cw) * 4
-	for y := 0; y < int(chh); y++ {
-		copy(dst[y*artW*4:y*artW*4+rowBytes], artBuf[y*artW*4:y*artW*4+rowBytes])
-	}
+	copy(dst, artBuf)
 	var sz SIZE
-	sz.CX, sz.CY = cw, chh
+	sz.CX, sz.CY = artW, artH
 	var ptSrc POINT
 	bf := BLENDFUNCTION{BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: 255, AlphaFormat: 1} // AC_SRC_OVER / AC_SRC_ALPHA
 	procUpdateLayeredWindow.Call(hwndMain, 0, 0, uintptr(unsafe.Pointer(&sz)), layerDC,
@@ -1518,38 +1510,15 @@ func winSize() (int32, int32) {
 	if !useArt {
 		return winWidth, winHeight
 	}
-	if expandedState {
-		return artW, artH
-	}
-	return artCollapsedW, artH
+	return artW, artH
 }
 
-// 展开/折叠消息框：保持窗口右下角锚点不变
+// 展开/折叠消息框：画布与窗口位置始终不变，只切换消息框是否绘制，主体绝不位移
 func toggleExpanded(hwnd uintptr) {
 	if !useArt {
 		return
 	}
 	expandedState = !expandedState
-	nw, nh := winSize()
-	var rc RECT
-	procGetWindowRect.Call(hwnd, uintptr(unsafe.Pointer(&rc)))
-	sw, _, _ := procGetSystemMetrics.Call(SM_CXSCREEN)
-	sh, _, _ := procGetSystemMetrics.Call(SM_CYSCREEN)
-	nx := rc.Right - nw
-	ny := rc.Bottom - nh
-	if nx < 0 {
-		nx = 0
-	}
-	if ny < 0 {
-		ny = 0
-	}
-	if nx+nw > int32(sw) {
-		nx = int32(sw) - nw
-	}
-	if ny+nh > int32(sh) {
-		ny = int32(sh) - nh
-	}
-	procSetWindowPos.Call(hwnd, ^uintptr(0), uintptr(nx), uintptr(ny), uintptr(nw), uintptr(nh), SWP_NOACTIVATE|SWP_SHOWWINDOW)
 	renderArtWindow()
 }
 
