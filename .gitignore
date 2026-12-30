@@ -1,0 +1,6 @@
+vpn-pet/vpn_gui.log
+vpn-pet/vpn_gui_test.log
+vpn_state.json
+*.log
+chrome-user-data/
+tmp/
