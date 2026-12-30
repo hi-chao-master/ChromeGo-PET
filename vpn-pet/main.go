@@ -29,15 +29,15 @@ import (
 
 // ---------------- Win32 常量 ----------------
 const (
-	WS_POPUP          = 0x80000000
-	WS_VISIBLE        = 0x10000000
-	WS_EX_TOPMOST     = 0x00000008
-	WS_EX_TOOLWINDOW  = 0x00000080
-	WS_EX_LAYERED     = 0x00080000
-	LWA_COLORKEY      = 0x00000001
-	CS_HREDRAW        = 0x00000001
-	CS_VREDRAW        = 0x00000002
-	CS_DBLCLKS        = 0x00000008
+	WS_POPUP         = 0x80000000
+	WS_VISIBLE       = 0x10000000
+	WS_EX_TOPMOST    = 0x00000008
+	WS_EX_TOOLWINDOW = 0x00000080
+	WS_EX_LAYERED    = 0x00080000
+	LWA_COLORKEY     = 0x00000001
+	CS_HREDRAW       = 0x00000001
+	CS_VREDRAW       = 0x00000002
+	CS_DBLCLKS       = 0x00000008
 
 	WM_DESTROY        = 0x0002
 	WM_CLOSE          = 0x0010
@@ -54,30 +54,30 @@ const (
 	WM_USER           = 0x0400
 	WM_APP_STATUS     = 0x8001
 
-	MF_STRING         = 0x00000000
-	MF_GRAYED         = 0x00000001
-	MF_DISABLED       = 0x00000002
-	MF_OWNERDRAW      = 0x00000100
-	TPM_RETURNCMD     = 0x00000100
-	TPM_LEFTALIGN     = 0x00000000
-	ODS_SELECTED      = 0x00000001
-	SWP_NOACTIVATE    = 0x0010
-	SM_CXSCREEN       = 0
-	SM_CYSCREEN       = 1
-	SWP_NOSIZE        = 0x0001
-	SWP_NOMOVE        = 0x0002
-	SWP_NOZORDER      = 0x0004
-	SWP_SHOWWINDOW    = 0x0040
-	CREATE_NO_WINDOW  = 0x08000000
-	NIM_ADD           = 0x00000000
-	NIM_MODIFY        = 0x00000001
-	NIM_DELETE        = 0x00000002
-	NIF_MESSAGE       = 0x00000001
-	NIF_ICON          = 0x00000002
-	NIF_TIP           = 0x00000004
-	IDI_APPLICATION   = 32512
-	INTERNET_OPTION_REFRESH           = 37
-	INTERNET_OPTION_SETTINGS_CHANGED  = 39
+	MF_STRING                        = 0x00000000
+	MF_GRAYED                        = 0x00000001
+	MF_DISABLED                      = 0x00000002
+	MF_OWNERDRAW                     = 0x00000100
+	TPM_RETURNCMD                    = 0x00000100
+	TPM_LEFTALIGN                    = 0x00000000
+	ODS_SELECTED                     = 0x00000001
+	SWP_NOACTIVATE                   = 0x0010
+	SM_CXSCREEN                      = 0
+	SM_CYSCREEN                      = 1
+	SWP_NOSIZE                       = 0x0001
+	SWP_NOMOVE                       = 0x0002
+	SWP_NOZORDER                     = 0x0004
+	SWP_SHOWWINDOW                   = 0x0040
+	CREATE_NO_WINDOW                 = 0x08000000
+	NIM_ADD                          = 0x00000000
+	NIM_MODIFY                       = 0x00000001
+	NIM_DELETE                       = 0x00000002
+	NIF_MESSAGE                      = 0x00000001
+	NIF_ICON                         = 0x00000002
+	NIF_TIP                          = 0x00000004
+	IDI_APPLICATION                  = 32512
+	INTERNET_OPTION_REFRESH          = 37
+	INTERNET_OPTION_SETTINGS_CHANGED = 39
 )
 
 // ---------------- Win32 结构 ----------------
@@ -192,61 +192,61 @@ type NOTIFYICONDATAW struct {
 }
 
 var (
-	user32    = syscall.NewLazyDLL("user32.dll")
-	gdi32     = syscall.NewLazyDLL("gdi32.dll")
-	kernel32  = syscall.NewLazyDLL("kernel32.dll")
-	advapi32  = syscall.NewLazyDLL("advapi32.dll")
-	shell32   = syscall.NewLazyDLL("shell32.dll")
-	wininet   = syscall.NewLazyDLL("wininet.dll")
+	user32   = syscall.NewLazyDLL("user32.dll")
+	gdi32    = syscall.NewLazyDLL("gdi32.dll")
+	kernel32 = syscall.NewLazyDLL("kernel32.dll")
+	advapi32 = syscall.NewLazyDLL("advapi32.dll")
+	shell32  = syscall.NewLazyDLL("shell32.dll")
+	wininet  = syscall.NewLazyDLL("wininet.dll")
 
-	procRegisterClassExW         = user32.NewProc("RegisterClassExW")
-	procCreateWindowExW          = user32.NewProc("CreateWindowExW")
-	procGetMessageW              = user32.NewProc("GetMessageW")
-	procTranslateMessage         = user32.NewProc("TranslateMessage")
-	procDispatchMessageW         = user32.NewProc("DispatchMessageW")
-	procDefWindowProcW           = user32.NewProc("DefWindowProcW")
-	procBeginPaint               = user32.NewProc("BeginPaint")
-	procEndPaint                 = user32.NewProc("EndPaint")
-	procGetSystemMetrics         = user32.NewProc("GetSystemMetrics")
-	procSetWindowPos             = user32.NewProc("SetWindowPos")
-	procCreatePopupMenu          = user32.NewProc("CreatePopupMenu")
-	procAppendMenuW              = user32.NewProc("AppendMenuW")
-	procTrackPopupMenu           = user32.NewProc("TrackPopupMenu")
-	procDestroyMenu              = user32.NewProc("DestroyMenu")
-	procGetCursorPos             = user32.NewProc("GetCursorPos")
-	procGetWindowRect            = user32.NewProc("GetWindowRect")
-	procLoadIconW                = user32.NewProc("LoadIconW")
-	procLoadCursorW              = user32.NewProc("LoadCursorW")
-	procSetLayeredWindowAttrs    = user32.NewProc("SetLayeredWindowAttributes")
-	procCreateCompatibleDC       = gdi32.NewProc("CreateCompatibleDC")
-	procCreateCompatibleBitmap   = gdi32.NewProc("CreateCompatibleBitmap")
-	procSelectObject             = gdi32.NewProc("SelectObject")
-	procDeleteObject             = gdi32.NewProc("DeleteObject")
-	procDeleteDC                 = gdi32.NewProc("DeleteDC")
-	procBitBlt                   = gdi32.NewProc("BitBlt")
-	procCreateSolidBrush         = gdi32.NewProc("CreateSolidBrush")
-	procCreatePen                = gdi32.NewProc("CreatePen")
-	procEllipse                  = gdi32.NewProc("Ellipse")
-	procRectangle                = gdi32.NewProc("Rectangle")
-	procCreateRoundRectRgn       = gdi32.NewProc("CreateRoundRectRgn")
-	procCreateDIBSection         = gdi32.NewProc("CreateDIBSection")
-	procSetBkColor               = gdi32.NewProc("SetBkColor")
-	procSetBkMode                = gdi32.NewProc("SetBkMode")
-	procSetTextColor             = gdi32.NewProc("SetTextColor")
-	procCreateFontW              = gdi32.NewProc("CreateFontW")
-	procTextOutW                 = gdi32.NewProc("TextOutW")
-	procGetTextExtentPoint32W    = gdi32.NewProc("GetTextExtentPoint32W")
-	procPostMessageW             = user32.NewProc("PostMessageW")
-	procInvalidateRect           = user32.NewProc("InvalidateRect")
-	procSetProcessDPIAware       = user32.NewProc("SetProcessDPIAware")
-	procSetCapture               = user32.NewProc("SetCapture")
-	procReleaseCapture           = user32.NewProc("ReleaseCapture")
-	procSetWindowRgn             = user32.NewProc("SetWindowRgn")
-	procUpdateLayeredWindow      = user32.NewProc("UpdateLayeredWindow")
-	procFillRect                 = user32.NewProc("FillRect")
-	procGetDC                    = user32.NewProc("GetDC")
-	procReleaseDC                = user32.NewProc("ReleaseDC")
-	procSetForegroundWindow      = user32.NewProc("SetForegroundWindow")
+	procRegisterClassExW       = user32.NewProc("RegisterClassExW")
+	procCreateWindowExW        = user32.NewProc("CreateWindowExW")
+	procGetMessageW            = user32.NewProc("GetMessageW")
+	procTranslateMessage       = user32.NewProc("TranslateMessage")
+	procDispatchMessageW       = user32.NewProc("DispatchMessageW")
+	procDefWindowProcW         = user32.NewProc("DefWindowProcW")
+	procBeginPaint             = user32.NewProc("BeginPaint")
+	procEndPaint               = user32.NewProc("EndPaint")
+	procGetSystemMetrics       = user32.NewProc("GetSystemMetrics")
+	procSetWindowPos           = user32.NewProc("SetWindowPos")
+	procCreatePopupMenu        = user32.NewProc("CreatePopupMenu")
+	procAppendMenuW            = user32.NewProc("AppendMenuW")
+	procTrackPopupMenu         = user32.NewProc("TrackPopupMenu")
+	procDestroyMenu            = user32.NewProc("DestroyMenu")
+	procGetCursorPos           = user32.NewProc("GetCursorPos")
+	procGetWindowRect          = user32.NewProc("GetWindowRect")
+	procLoadIconW              = user32.NewProc("LoadIconW")
+	procLoadCursorW            = user32.NewProc("LoadCursorW")
+	procSetLayeredWindowAttrs  = user32.NewProc("SetLayeredWindowAttributes")
+	procCreateCompatibleDC     = gdi32.NewProc("CreateCompatibleDC")
+	procCreateCompatibleBitmap = gdi32.NewProc("CreateCompatibleBitmap")
+	procSelectObject           = gdi32.NewProc("SelectObject")
+	procDeleteObject           = gdi32.NewProc("DeleteObject")
+	procDeleteDC               = gdi32.NewProc("DeleteDC")
+	procBitBlt                 = gdi32.NewProc("BitBlt")
+	procCreateSolidBrush       = gdi32.NewProc("CreateSolidBrush")
+	procCreatePen              = gdi32.NewProc("CreatePen")
+	procEllipse                = gdi32.NewProc("Ellipse")
+	procRectangle              = gdi32.NewProc("Rectangle")
+	procCreateRoundRectRgn     = gdi32.NewProc("CreateRoundRectRgn")
+	procCreateDIBSection       = gdi32.NewProc("CreateDIBSection")
+	procSetBkColor             = gdi32.NewProc("SetBkColor")
+	procSetBkMode              = gdi32.NewProc("SetBkMode")
+	procSetTextColor           = gdi32.NewProc("SetTextColor")
+	procCreateFontW            = gdi32.NewProc("CreateFontW")
+	procTextOutW               = gdi32.NewProc("TextOutW")
+	procGetTextExtentPoint32W  = gdi32.NewProc("GetTextExtentPoint32W")
+	procPostMessageW           = user32.NewProc("PostMessageW")
+	procInvalidateRect         = user32.NewProc("InvalidateRect")
+	procSetProcessDPIAware     = user32.NewProc("SetProcessDPIAware")
+	procSetCapture             = user32.NewProc("SetCapture")
+	procReleaseCapture         = user32.NewProc("ReleaseCapture")
+	procSetWindowRgn           = user32.NewProc("SetWindowRgn")
+	procUpdateLayeredWindow    = user32.NewProc("UpdateLayeredWindow")
+	procFillRect               = user32.NewProc("FillRect")
+	procGetDC                  = user32.NewProc("GetDC")
+	procReleaseDC              = user32.NewProc("ReleaseDC")
+	procSetForegroundWindow    = user32.NewProc("SetForegroundWindow")
 
 	procGetCurrentProcess        = kernel32.NewProc("GetCurrentProcess")
 	procGetModuleHandleW         = kernel32.NewProc("GetModuleHandleW")
@@ -304,8 +304,8 @@ type Step struct {
 
 var appDir string
 var logPath string
-var testMode = "false"   // 仅用于编译测试副本：-ldflags "-X main.testMode=true"
-var noElevate = "false"  // 仅用于编译测试副本：跳过提权以验证进程清理
+var testMode = "false"  // 仅用于编译测试副本：-ldflags "-X main.testMode=true"
+var noElevate = "false" // 仅用于编译测试副本：跳过提权以验证进程清理
 
 func buildProtos() []Proto {
 	abs := func(rel ...string) string {
@@ -316,30 +316,30 @@ func buildProtos() []Proto {
 	}
 	list := []Proto{
 		{ID: 1, Name: "Clash.Meta", Script: "1.clash.meta翻墙.cmd", Dir: abs("clash.meta"),
-			Exe: abs("clash.meta", "clash.meta-windows-386.exe"),
+			Exe:  abs("clash.meta", "clash.meta-windows-386.exe"),
 			Args: []string{"-d", abs("clash.meta")}, ProxyTyp: "http", Port: 7890},
 		{ID: 2, Name: "Xray", Script: "2.Xray翻墙.cmd", Dir: abs("Xray"),
-			Exe: abs("Xray", "xray.exe"),
+			Exe:  abs("Xray", "xray.exe"),
 			Args: []string{"-c", abs("Xray", "config.json")}, ProxyTyp: "socks5", Port: 1080},
 		{ID: 3, Name: "Hysteria", Script: "3.hysteria翻墙.cmd", Dir: abs("hysteria"),
-			Exe: abs("hysteria", "hysteria-tun-windows-6.0-386.exe"),
+			Exe:  abs("hysteria", "hysteria-tun-windows-6.0-386.exe"),
 			Args: []string{"-c", abs("hysteria", "config.json")}, ProxyTyp: "socks5", Port: 1080},
 		{ID: 4, Name: "Sing-box", Script: "4.singbox翻墙.cmd", Dir: abs("singbox"),
-			Exe: abs("singbox", "sing-box.exe"),
+			Exe:  abs("singbox", "sing-box.exe"),
 			Args: []string{"run", "-c", abs("singbox", "config.json")}, ProxyTyp: "socks5", Port: 1080},
 		{ID: 5, Name: "NaiveProxy", Script: "5.naiveproxy翻墙.cmd", Dir: abs("naiveproxy"),
-			Exe: abs("naiveproxy", "naive.exe"),
+			Exe:  abs("naiveproxy", "naive.exe"),
 			Args: []string{abs("naiveproxy", "config.json")}, ProxyTyp: "socks5", Port: 1080},
 		{ID: 6, Name: "Hysteria2", Script: "6.hysteria2翻墙.cmd", Dir: abs("hysteria2"),
-			Exe: abs("hysteria2", "hysteria2.exe"),
+			Exe:  abs("hysteria2", "hysteria2.exe"),
 			Args: []string{"-c", abs("hysteria2", "config.json")}, ProxyTyp: "socks5", Port: 1080},
 		{ID: 7, Name: "Juicity", Script: "7.juicity翻墙.cmd", Dir: abs("juicity"),
-			Exe: abs("juicity", "juicity-client.exe"),
+			Exe:  abs("juicity", "juicity-client.exe"),
 			Args: []string{"run", "-c", abs("juicity", "config.json")}, ProxyTyp: "socks5", Port: 1080},
 		{ID: 8, Name: "Mieru", Script: "8.mieru翻墙.cmd", Dir: abs("mieru"),
-			Exe: abs("mieru", "mieru.exe"),
-			Args: []string{"apply", "config", abs("mieru", "config.json")},
-			Extra: []Step{{Exe: abs("mieru", "mieru.exe"), Args: []string{"start"}}},
+			Exe:      abs("mieru", "mieru.exe"),
+			Args:     []string{"apply", "config", abs("mieru", "config.json")},
+			Extra:    []Step{{Exe: abs("mieru", "mieru.exe"), Args: []string{"start"}}},
 			ProxyTyp: "socks5", Port: 3080},
 	}
 	// 严格按脚本编号 1→8 升序探测，避免目录字符串排序造成 1,10,2... 的乱序
@@ -405,21 +405,21 @@ type Memory struct {
 }
 
 var (
-	stateMu sync.Mutex
-	st      = State{Message: "正在初始化..."}
-	mem     Memory
-	memPath string
-	hwndMain uintptr
-	curProc *os.Process
-	curProc2 *os.Process
+	stateMu              sync.Mutex
+	st                   = State{Message: "正在初始化..."}
+	mem                  Memory
+	memPath              string
+	hwndMain             uintptr
+	curProc              *os.Process
+	curProc2             *os.Process
 	origProxyEnableDword uint32
 	origProxyEnableOK    bool
 	origProxyServer      = ""
-	proxyChanged    = false
-	failStreak      = 0
-	hwndChanged     = false
-	abortConnect    int32
-	manualStop      = false
+	proxyChanged         = false
+	failStreak           = 0
+	hwndChanged          = false
+	abortConnect         int32
+	manualStop           = false
 )
 
 var strCache = map[string]*uint16{}
@@ -488,13 +488,13 @@ func saveMemory(id int, name string) {
 
 // ---------------- 注册表直读（无 reg.exe 依赖） ----------------
 const (
-	HKEY_CURRENT_USER   = uintptr(0x80000001)
-	HKEY_LOCAL_MACHINE  = uintptr(0x80000002)
-	KEY_QUERY_VALUE     = uintptr(0x0001)
-	KEY_SET_VALUE       = uintptr(0x0002)
-	REG_SZ              = 1
-	REG_EXPAND_SZ       = 2
-	REG_DWORD           = 4
+	HKEY_CURRENT_USER  = uintptr(0x80000001)
+	HKEY_LOCAL_MACHINE = uintptr(0x80000002)
+	KEY_QUERY_VALUE    = uintptr(0x0001)
+	KEY_SET_VALUE      = uintptr(0x0002)
+	REG_SZ             = 1
+	REG_EXPAND_SZ      = 2
+	REG_DWORD          = 4
 )
 
 func regOpen(root uintptr, path string) (syscall.Handle, bool) {
@@ -631,8 +631,8 @@ func startProcess(exe string, args []string, workDir string) (*os.Process, error
 }
 
 const (
-	TH32CS_SNAPPROCESS  = 0x00000002
-	PROCESS_TERMINATE   = 0x0001
+	TH32CS_SNAPPROCESS = 0x00000002
+	PROCESS_TERMINATE  = 0x0001
 )
 
 type PROCESSENTRY32W struct {
@@ -1135,33 +1135,35 @@ const (
 	btnSize      = 76
 	winWidth     = 320
 	winHeight    = 76
-	cornerRadius = 10 // RoundRect 参数 = 2×半径，即 5px 圆角
+	cornerRadius = 10       // RoundRect 参数 = 2×半径，即 5px 圆角
 	colorKey     = 0x010203 // COLORREF 键色，窗口其余部分透明
 	blackFill    = 0x000000
 	greenFill    = 0x1BC64A // BGR 成功：绿色
 	amberFill    = 0x0099FF // BGR 检测中：橙色
 	grayFill     = 0xA0A0A0
-	menuReload = 1001
-	menuStop   = 1002
-	menuChrome = 1003
-	menuReset  = 1004
-	menuExit   = 1005
-	menuToggle = 1006
+	menuReload   = 1001
+	menuStop     = 1002
+	menuChrome   = 1003
+	menuReset    = 1004
+	menuExit     = 1005
+	menuToggle   = 1006
 )
 
 // ---------------- 美术资源（vpn-pet/imgs）与分层窗口渲染 ----------------
 const (
-	// 画布恒定尺寸，角色固定在右侧、消息框在左侧展开：
-	// 展开/折叠只切绘制内容，窗口本身不移动不缩放，主体位置完全不动。
-	artW         = 426
-	artH         = 144
-	artBoardW    = 300 // messagebox 缩放后尺寸
-	artBoardH    = 119
-	artBoardX    = 0
-	artBoardY    = 10
-	artCharBoxX  = 294 // 消息框与角色间距比之前增加 10px
-	artCharBoxW  = 128
-	artCharBaseY = 140
+	// 画布恒定尺寸，角色固定在画布中部：展开/折叠只切换消息框绘制，
+	// 消息框可在角色右侧或左侧（右侧空间不足时改为左侧），窗口与角色位置始终不变。
+	artW             = 734
+	artH             = 144
+	artBoardW        = 300 // messagebox 缩放后尺寸
+	artBoardH        = 119
+	artBoardY        = 10
+	artBoardArtLeft  = 6   // 图片内左侧透明留白
+	artBoardArtRight = 293 // 图片内可见内容右边界
+	artBoardGap      = 5   // 消息框与角色的可见间距
+	artCharBoxX      = 305
+	artCharBoxW      = 128
+	artCharBaseY     = 140
 
 	textScratchW = 420
 	textScratchH = 72
@@ -1472,9 +1474,6 @@ func renderArtWindow() {
 	for i := range artBuf {
 		artBuf[i] = 0
 	}
-	if expandedState {
-		blitImage(artBuf, artW, artH, artBoard, artBoardX, artBoardY)
-	}
 	var ch *ArtImg
 	if s.OK {
 		ch = artRunning
@@ -1483,17 +1482,46 @@ func renderArtWindow() {
 	} else {
 		ch = artStopped
 	}
+	charX, charW := 0, 0
 	if ch != nil {
-		cx := artCharBoxX + (artCharBoxW-ch.W)/2
-		cy := artCharBaseY - ch.H
-		blitImage(artBuf, artW, artH, ch, cx, cy)
+		charX = artCharBoxX + (artCharBoxW-ch.W)/2
+		charW = ch.W
 	}
-	if expandedState {
+	if expandedState && ch != nil {
+		// 默认在角色右侧展开；右侧距屏幕右边不够时改到左侧，角色位置不动
+		rightSpaceOK := true
+		if hwndMain != 0 {
+			var rc RECT
+			procGetWindowRect.Call(hwndMain, uintptr(unsafe.Pointer(&rc)))
+			sw, _, _ := procGetSystemMetrics.Call(SM_CXSCREEN)
+			charScreenLeft := rc.Left + int32(charX)
+			// 右侧展开后消息框右边界 = 角色右边界 + gap - artLeft + 300
+			if charScreenLeft+int32(charW)+int32(artBoardGap-artBoardArtLeft+artBoardW) > int32(sw) {
+				rightSpaceOK = false
+			}
+		}
+		boardX := 0
+		if rightSpaceOK {
+			boardX = charX + charW + artBoardGap - artBoardArtLeft
+		} else {
+			boardX = charX - artBoardGap - artBoardArtRight
+		}
+		if boardX < 0 {
+			boardX = 0
+		}
+		if boardX+artBoardW > artW {
+			boardX = artW - artBoardW
+		}
+		blitImage(artBuf, artW, artH, artBoard, boardX, artBoardY)
 		line1, line2 := artStatusLines(s)
 		// messagebox.png 奶油色内区约 x150..1850 / y340..610（300x119 缩放后约 x23..278 / y51..91）
-		tx := artBoardX + 28
+		tx := boardX + 28
 		drawArtText(artBuf, line1, tx, artBoardY+52, 15, 700, 84, 45, 22)
 		drawArtText(artBuf, line2, tx, artBoardY+75, 12, 400, 150, 86, 40)
+	}
+	if ch != nil {
+		cy := artCharBaseY - ch.H
+		blitImage(artBuf, artW, artH, ch, charX, cy)
 	}
 
 	dst := unsafe.Slice((*byte)(unsafe.Pointer(layerBits)), artW*artH*4)
@@ -1780,6 +1808,18 @@ func showMenu(hwnd uintptr, x, y int32) {
 func buttonPos() (int32, int32) {
 	w, _, _ := procGetSystemMetrics.Call(SM_CXSCREEN)
 	h, _, _ := procGetSystemMetrics.Call(SM_CYSCREEN)
+	if useArt {
+		// 默认位置：角色主体右下角距屏幕右边、下边各 100px
+		x := int32(w) - 100 - (artCharBoxX + artCharBoxW)
+		y := int32(h) - 100 - artCharBaseY
+		if x < 0 {
+			x = 0
+		}
+		if y < 0 {
+			y = 0
+		}
+		return x, y
+	}
 	ww, wh := winSize()
 	return int32(w) - ww - 28, int32(h) - wh - 60
 }
@@ -1875,15 +1915,22 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) (ret uintptr) {
 				h, _, _ := procGetSystemMetrics.Call(SM_CYSCREEN)
 				nx := winStartX + dx
 				ny := winStartY + dy
-				if nx < 0 {
-					nx = 0
+				ww, wh := winSize()
+				minX := int32(0)
+				maxX := int32(w) - ww
+				if useArt {
+					// 画布带透明边缘，按角色盒约束可拖动范围，避免主体出屏
+					minX = -int32(artCharBoxX)
+					maxX = int32(w) - int32(artCharBoxX+artCharBoxW)
+				}
+				if nx < minX {
+					nx = minX
+				}
+				if nx > maxX {
+					nx = maxX
 				}
 				if ny < 0 {
 					ny = 0
-				}
-				ww, wh := winSize()
-				if nx > int32(w)-ww {
-					nx = int32(w) - ww
 				}
 				if ny > int32(h)-wh {
 					ny = int32(h) - wh
