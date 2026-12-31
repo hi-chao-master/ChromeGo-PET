@@ -39,8 +39,10 @@ const (
 	CS_VREDRAW       = 0x00000002
 	CS_DBLCLKS       = 0x00000008
 
+	WM_NULL           = 0x0000
 	WM_DESTROY        = 0x0002
 	WM_CLOSE          = 0x0010
+	WM_CONTEXTMENU    = 0x007B
 	WM_PAINT          = 0x000F
 	WM_ERASEBKGND     = 0x0014
 	WM_MOUSEMOVE      = 0x0200
@@ -247,6 +249,7 @@ var (
 	procGetDC                  = user32.NewProc("GetDC")
 	procReleaseDC              = user32.NewProc("ReleaseDC")
 	procSetForegroundWindow    = user32.NewProc("SetForegroundWindow")
+	procRegisterWindowMessageW = user32.NewProc("RegisterWindowMessageW")
 
 	procGetCurrentProcess        = kernel32.NewProc("GetCurrentProcess")
 	procGetModuleHandleW         = kernel32.NewProc("GetModuleHandleW")
@@ -418,9 +421,9 @@ var (
 	origProxyServer      = ""
 	proxyChanged         = false
 	failStreak           = 0
-	hwndChanged          = false
 	abortConnect         int32
 	manualStop           = false
+	msgTaskbarCreated    uint32
 )
 
 var strCache = map[string]*uint16{}
@@ -1772,6 +1775,7 @@ func showMenu(hwnd uintptr, x, y int32) {
 	}
 	procSetForegroundWindow.Call(hwnd)
 	cmd, _, _ := procTrackPopupMenu.Call(menu, TPM_RETURNCMD|TPM_LEFTALIGN, uintptr(x), uintptr(y), 0, hwnd, 0)
+	procPostMessageW.Call(hwnd, WM_NULL, 0, 0) // 托盘菜单标准收尾，避免点击外部时菜单不消失
 	procDestroyMenu.Call(menu)
 	switch cmd {
 	case menuToggle:
@@ -1830,7 +1834,20 @@ func resetButtonPos(hwnd uintptr) {
 	procSetWindowPos.Call(hwnd, ^uintptr(0), uintptr(x), uintptr(y), 0, 0, SWP_NOSIZE|SWP_SHOWWINDOW)
 }
 
-func updateTray(hwnd uintptr, tip string) {
+func trayTipText() string {
+	s := getState()
+	var tip string
+	if s.OK {
+		tip = "VPN 已开启 · " + s.Script + " · " + strings.ToUpper(s.ProxyTyp) + " " + s.ProxyAddr
+	} else if s.Busy && s.Script != "" {
+		tip = "正在测试 · " + s.Script
+	} else {
+		tip = "ChromeGo VPN · " + s.Message
+	}
+	return tip + " · 右键菜单"
+}
+
+func buildNotifyIconData(hwnd uintptr, tip string) NOTIFYICONDATAW {
 	var ni NOTIFYICONDATAW
 	ni.cbSize = uint32(unsafe.Sizeof(ni))
 	ni.hWnd = hwnd
@@ -1838,12 +1855,24 @@ func updateTray(hwnd uintptr, tip string) {
 	ni.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
 	ni.uCallbackMessage = WM_USER + 1
 	ni.hIcon = appIcon
-	copy(ni.szTip[:], utf16.Encode([]rune(tip)))
-	if hwndChanged {
+	u := utf16.Encode([]rune(tip))
+	if len(u) > len(ni.szTip)-1 {
+		u = u[:len(ni.szTip)-1]
+	}
+	copy(ni.szTip[:], u)
+	return ni
+}
+
+func addTray(hwnd uintptr) {
+	ni := buildNotifyIconData(hwnd, trayTipText())
+	procShellNotifyIconW.Call(NIM_ADD, uintptr(unsafe.Pointer(&ni)))
+}
+
+func updateTray(hwnd uintptr, tip string) {
+	ni := buildNotifyIconData(hwnd, tip)
+	r, _, _ := procShellNotifyIconW.Call(NIM_MODIFY, uintptr(unsafe.Pointer(&ni)))
+	if r == 0 {
 		procShellNotifyIconW.Call(NIM_ADD, uintptr(unsafe.Pointer(&ni)))
-		hwndChanged = false
-	} else {
-		procShellNotifyIconW.Call(NIM_MODIFY, uintptr(unsafe.Pointer(&ni)))
 	}
 }
 
@@ -1854,6 +1883,11 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) (ret uintptr) {
 			ret = 0
 		}
 	}()
+	if msgTaskbarCreated != 0 && msg == msgTaskbarCreated {
+		// Explorer 重启后托盘区重建，重新注册图标
+		addTray(hwnd)
+		return 0
+	}
 	switch msg {
 	case WM_MEASUREITEM:
 		if lParam != 0 {
@@ -1982,10 +2016,12 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) (ret uintptr) {
 		showMenu(hwnd, pt.X, pt.Y)
 		return 0
 	case WM_USER + 1:
-		switch wParam {
-		case WM_RBUTTONUP:
+		// 托盘回调：wParam 是图标 uID(=1)，lParam 才是鼠标消息（WM_RBUTTONUP 等）
+		switch uint32(lParam) {
+		case WM_RBUTTONUP, WM_CONTEXTMENU:
 			var pt POINT
 			procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
+			updateTray(hwnd, trayTipText())
 			showMenu(hwnd, pt.X, pt.Y)
 		case WM_LBUTTONDBLCLK:
 			resetButtonPos(hwnd)
@@ -1997,17 +2033,7 @@ func wndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) (ret uintptr) {
 		} else {
 			procInvalidateRect.Call(hwnd, 0, 1)
 		}
-		s := getState()
-		var tip string
-		if s.OK {
-			tip = "VPN 已开启 · " + s.Script + " · " + strings.ToUpper(s.ProxyTyp) + " " + s.ProxyAddr
-		} else if s.Busy && s.Script != "" {
-			tip = "正在测试 · " + s.Script
-		} else {
-			tip = "ChromeGo VPN · " + s.Message
-		}
-		tip += " · 双击开启/停止"
-		updateTray(hwnd, tip)
+		updateTray(hwnd, trayTipText())
 		return 0
 	case WM_CLOSE:
 		cleanupAndExit(hwnd)
@@ -2088,17 +2114,11 @@ func runUI() {
 		procSetWindowRgn.Call(hwnd, rgn, 1)
 	}
 
-	// 注册托盘图标
-	var ni NOTIFYICONDATAW
-	ni.cbSize = uint32(unsafe.Sizeof(ni))
-	ni.hWnd = hwnd
-	ni.uID = 1
-	ni.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
-	ni.uCallbackMessage = WM_USER + 1
-	ni.hIcon = appIcon
-	copy(ni.szTip[:], utf16.Encode([]rune("ChromeGo VPN · 启动中")))
-	procShellNotifyIconW.Call(NIM_ADD, uintptr(unsafe.Pointer(&ni)))
-	hwndChanged = false
+	// 注册托盘图标，并监听 Explorer 重启重建消息
+	tbcName := utf16Ptr("TaskbarCreated")
+	tbc, _, _ := procRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(tbcName)))
+	msgTaskbarCreated = uint32(tbc)
+	addTray(hwnd)
 
 	go backgroundLoop()
 
